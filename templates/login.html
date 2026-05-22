@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Secure Evidence System - Login</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f5f7fb;
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:380px;
+}
+
+.card{
+    background:white;
+    padding:35px;
+    border-radius:10px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+h1{
+    text-align:center;
+    font-size:22px;
+    margin-bottom:5px;
+    color:#2c3e50;
+}
+
+.subtitle{
+    text-align:center;
+    color:#777;
+    font-size:14px;
+    margin-bottom:25px;
+}
+
+label{
+    font-size:13px;
+    color:#555;
+    display:block;
+    margin-bottom:6px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    border-radius:6px;
+    border:1px solid #ddd;
+    margin-bottom:18px;
+    font-size:14px;
+}
+
+input:focus{
+    border-color:#4a7dff;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#4a7dff;
+    border:none;
+    color:white;
+    font-size:15px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:0.2s ease;
+}
+
+button:hover{
+    background:#3568f0;
+}
+
+button:disabled{
+    background:#9db4ff;
+    cursor:not-allowed;
+}
+
+.message{
+    margin-top:15px;
+    padding:10px 12px;
+    border-radius:6px;
+    font-size:13px;
+    display:none;
+}
+
+.message.success{
+    background:#eafaf1;
+    color:#1e874b;
+    border:1px solid #b7ebc6;
+    display:block;
+}
+
+.message.error{
+    background:#ffecec;
+    color:#b42318;
+    border:1px solid #f3b3b3;
+    display:block;
+}
+
+.footer{
+    text-align:center;
+    margin-top:18px;
+    font-size:13px;
+    color:#666;
+}
+
+.footer a{
+    color:#4a7dff;
+    text-decoration:none;
+}
+
+.footer a:hover{
+    text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Secure Evidence System</h1>
+        <p class="subtitle">Digital Evidence Management</p>
+
+        <form id="loginForm">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit" id="loginBtn">Login</button>
+        </form>
+
+        <div id="messageBox" class="message"></div>
+
+        <div class="footer">
+            Don't have an account? <a href="/register">Register</a>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE_URL = "http://127.0.0.1:5000";
+
+function showMessage(message, type = "error") {
+    const box = document.getElementById("messageBox");
+    box.className = `message ${type}`;
+    box.textContent = message;
+}
+
+function saveAuth(token, user) {
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const loginBtn = document.getElementById("loginBtn");
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(data.error || "Login failed", "error");
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Login";
+            return;
+        }
+
+        saveAuth(data.token, data.user);
+        showMessage("Login successful. Redirecting...", "success");
+
+        setTimeout(() => {
+            window.location.href = "/dashboard";
+        }, 800);
+
+    } catch (error) {
+        console.error(error);
+        showMessage("Unable to connect to server", "error");
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+    }
+});
+</script>
+
+</body>
+</html>

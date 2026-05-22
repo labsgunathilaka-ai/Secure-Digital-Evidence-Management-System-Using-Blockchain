@@ -1,0 +1,29 @@
+{
+    "_meta": {
+        "hash": {
+            "sha256": "6ad8a7802c0944ef497ea3a25a78176ae7f88ce70a4c93e3897422e72719f5e5"
+        },
+        "pipfile-spec": 6,
+        "requires": {
+            "python_version": "3.10"
+        },
+        "sources": [
+            {
+                "name": "pypi",
+                "url": "https://pypi.org/simple",
+                "verify_ssl": true
+            }
+        ]
+    },
+    "default": {
+        "evidence": {
+            "hashes": [
+                "sha256:a25dfd714ed626aa38ef414c05551ec6bd354fb68bdda986cded09472e40cf56",
+                "sha256:ea9df1f93ed5f405cd12cdfc9a3da45b1e5e2df4214a53914533347cb2e90dc2"
+            ],
+            "index": "pypi",
+            "version": "==2.2.0"
+        }
+    },
+    "develop": {}
+}

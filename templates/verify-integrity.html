@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Verify Integrity - Secure Evidence System</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:#f5f7fb;
+}
+
+.navbar{
+  background:white;
+  padding:15px 25px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.navbar h2{
+  margin:0;
+  font-size:20px;
+  color:#2c3e50;
+}
+
+.navRight{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.userInfo{
+  font-size:14px;
+  color:#555;
+  background:#f0f3ff;
+  padding:8px 12px;
+  border-radius:6px;
+}
+
+.btn{
+  border:none;
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.btnBack{ background:#e9eefc; color:#2c3e50; }
+.btnLogout{ background:#ff4d4f; color:white; }
+
+.container{
+  display:flex;
+  min-height:calc(100vh - 70px);
+}
+
+.sidebar{
+  width:220px;
+  background:white;
+  padding-top:20px;
+  box-shadow:2px 0 10px rgba(0,0,0,0.05);
+}
+
+.sidebar a{
+  display:block;
+  padding:12px 20px;
+  text-decoration:none;
+  color:#444;
+  font-size:14px;
+}
+
+.sidebar a:hover{ background:#f0f3ff; }
+
+.sidebar a.active{
+  background:#f0f3ff;
+  font-weight:700;
+  color:#2c3e50;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+  overflow:auto;
+}
+
+.pageTitle{
+  margin:0 0 6px;
+  color:#2c3e50;
+}
+
+.pageSub{
+  margin:0 0 18px;
+  color:#777;
+  font-size:14px;
+}
+
+.card{
+  background:white;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  padding:22px;
+  max-width:900px;
+}
+
+.row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+}
+
+.field{
+  flex:1;
+  min-width:260px;
+  margin-bottom:12px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  font-size:13px;
+  color:#555;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  font-size:14px;
+  background:#fff;
+}
+
+input:focus{
+  border-color:#4a7dff;
+  outline:none;
+}
+
+.btnPrimary{
+  background:#4a7dff;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.btnPrimary:hover{ background:#3568f0; }
+
+.btnSecondary{
+  background:#e9eefc;
+  color:#2c3e50;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.result{
+  margin-top:16px;
+  border-radius:10px;
+  padding:14px;
+  display:none;
+}
+
+.result.verified{
+  background:#eafaf1;
+  border:1px solid #bfead2;
+  color:#1e874b;
+}
+
+.result.tampered{
+  background:#ffecec;
+  border:1px solid #ffb3b3;
+  color:#b42318;
+}
+
+.result.pending{
+  background:#fff6e5;
+  border:1px solid #ffe1a6;
+  color:#a15c00;
+}
+
+.result.error{
+  background:#ffecec;
+  border:1px solid #ffb3b3;
+  color:#b42318;
+}
+
+.mono{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12px;
+  color:#2c3e50;
+  word-break:break-all;
+  margin-top:10px;
+  line-height:1.7;
+}
+
+.hint{
+  margin-top:10px;
+  font-size:12px;
+  color:#777;
+  line-height:1.6;
+}
+
+@media(max-width:900px){
+  .container{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    width:100%;
+    display:flex;
+    overflow:auto;
+    padding-top:0;
+  }
+
+  .sidebar a{
+    white-space:nowrap;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>Secure Evidence System</h2>
+  <div class="navRight">
+    <div class="userInfo" id="currentUserInfo">Loading user...</div>
+    <button class="btn btnBack" onclick="goBack()">Back</button>
+    <button class="btn btnLogout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="sidebar">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/upload">Upload Evidence</a>
+    <a href="/evidence">Evidence Records</a>
+    <a class="active" href="/verify">Verify Integrity</a>
+    <a href="/admin">Users</a>
+    <a href="/logs">Logs</a>
+  </div>
+
+  <div class="content">
+    <h2 class="pageTitle">Verify Evidence Integrity</h2>
+    <p class="pageSub">
+      This feature checks whether an evidence file has been modified by comparing a newly generated SHA-256 hash with the stored hash.
+    </p>
+
+    <div class="card">
+      <div class="row">
+        <div class="field">
+          <label>Evidence ID</label>
+          <input id="evidenceId" type="text" placeholder="e.g., EV20260306184823" />
+        </div>
+
+        <button class="btnPrimary" id="verifyBtn" onclick="verifyNow()">Verify</button>
+        <button class="btnSecondary" onclick="clearUI()">Clear</button>
+      </div>
+
+      <div id="resultBox" class="result pending">
+        <b id="resultTitle">Pending</b>
+        <div id="resultDesc">Enter an Evidence ID and click Verify.</div>
+        <div class="mono" id="hashArea" style="display:none;"></div>
+      </div>
+
+<!--      <div class="hint">-->
+<!--        Connected endpoint:-->
+<!--        <b>POST /api/evidence/verify/&lt;evidence_id&gt;</b>-->
+<!--      </div>-->
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE_URL = "http://127.0.0.1:5000";
+
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+function getUser() {
+  const user = localStorage.getItem("user");
+  return user ? JSON.parse(user) : null;
+}
+
+function removeToken() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+}
+
+function requireAuth() {
+  if (!getToken()) {
+    alert("Please login first.");
+    window.location.href = "/login";
+    return false;
+  }
+  return true;
+}
+
+function setNavbarUserInfo() {
+  const user = getUser();
+  const userBox = document.getElementById("currentUserInfo");
+
+  if (user) {
+    userBox.innerText = `${user.full_name || user.email} (${user.role})`;
+  } else {
+    userBox.innerText = "Unknown User";
+  }
+}
+
+function logout() {
+  removeToken();
+  window.location.href = "/login";
+}
+
+function goBack() {
+  window.location.href = "/evidence";
+}
+
+function getParam(name) {
+  const url = new URL(window.location.href);
+  return url.searchParams.get(name);
+}
+
+function setResult(type, title, desc, storedHash = null, calculatedHash = null) {
+  const box = document.getElementById("resultBox");
+  const t = document.getElementById("resultTitle");
+  const d = document.getElementById("resultDesc");
+  const hashArea = document.getElementById("hashArea");
+
+  box.style.display = "block";
+  box.className = "result " + type;
+  t.textContent = title;
+  d.textContent = desc;
+
+  if (storedHash || calculatedHash) {
+    hashArea.style.display = "block";
+    hashArea.innerHTML = `
+      <b>Stored Hash:</b><br>${storedHash || "-"}<br><br>
+      <b>Calculated Hash:</b><br>${calculatedHash || "-"}
+    `;
+  } else {
+    hashArea.style.display = "none";
+    hashArea.innerHTML = "";
+  }
+}
+
+function clearUI() {
+  document.getElementById("evidenceId").value = "";
+  document.getElementById("resultBox").style.display = "none";
+  document.getElementById("hashArea").style.display = "none";
+  document.getElementById("hashArea").innerHTML = "";
+}
+
+async function verifyNow() {
+  const id = document.getElementById("evidenceId").value.trim();
+  const btn = document.getElementById("verifyBtn");
+
+  if (!id) {
+    setResult("pending", "Pending", "Please enter an Evidence ID.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Verifying...";
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/evidence/verify/${encodeURIComponent(id)}`, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + getToken()
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        alert("Session expired. Please login again.");
+        logout();
+        return;
+      }
+
+      if (response.status === 403) {
+        setResult("error", "Access Denied", data.error || "You do not have permission to verify evidence.");
+        return;
+      }
+
+      setResult("error", "Verification Failed", data.error || data.message || "Unable to verify this evidence.");
+      return;
+    }
+
+    const resultText = (data.result || "").toLowerCase();
+
+    if (resultText.includes("verified")) {
+      setResult(
+        "verified",
+        "VERIFIED",
+        "Integrity confirmed. The file hash matches the stored hash.",
+        data.stored_hash,
+        data.calculated_hash
+      );
+    } else if (resultText.includes("tampered")) {
+      setResult(
+        "tampered",
+        "TAMPERED",
+        "Integrity failed. The recalculated hash does not match the stored hash.",
+        data.stored_hash,
+        data.calculated_hash
+      );
+    } else {
+      setResult(
+        "pending",
+        "Result Returned",
+        data.result || "Verification completed.",
+        data.stored_hash,
+        data.calculated_hash
+      );
+    }
+
+  } catch (error) {
+    console.error(error);
+    setResult("error", "Server Error", "Something went wrong while verifying evidence.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Verify";
+  }
+}
+
+const fromUrl = getParam("evidence") || getParam("id");
+
+if (fromUrl) {
+  document.getElementById("evidenceId").value = fromUrl;
+}
+
+if (requireAuth()) {
+  setNavbarUserInfo();
+}
+</script>
+
+</body>
+</html>

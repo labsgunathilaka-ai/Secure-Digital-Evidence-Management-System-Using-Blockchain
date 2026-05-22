@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Upload Evidence - Secure Evidence System</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:#f5f7fb;
+}
+
+.navbar{
+  background:white;
+  padding:15px 25px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.navbar h2{
+  margin:0;
+  font-size:20px;
+  color:#2c3e50;
+}
+
+.btn{
+  border:none;
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.btnBack{ background:#e9eefc; }
+.btnLogout{ background:#ff4d4f; color:white; }
+
+.container{
+  display:flex;
+  height:calc(100vh - 60px);
+}
+
+.sidebar{
+  width:220px;
+  background:white;
+  padding-top:20px;
+  box-shadow:2px 0 10px rgba(0,0,0,0.05);
+}
+
+.sidebar a{
+  display:block;
+  padding:12px 20px;
+  text-decoration:none;
+  color:#444;
+  font-size:14px;
+}
+
+.sidebar a:hover{
+  background:#f0f3ff;
+}
+
+.sidebar a.active{
+  background:#f0f3ff;
+  font-weight:700;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+}
+
+.card{
+  background:white;
+  padding:22px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  max-width:750px;
+}
+
+.field{
+  margin-bottom:15px;
+}
+
+label{
+  font-size:13px;
+  color:#555;
+  display:block;
+  margin-bottom:6px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+}
+
+textarea{
+  min-height:80px;
+}
+
+.btnPrimary{
+  background:#4a7dff;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.btnSecondary{
+  background:#e9eefc;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+}
+
+.msg{
+  margin-top:15px;
+  padding:10px;
+  border-radius:6px;
+  display:none;
+}
+
+.success{
+  background:#eafaf1;
+  color:#1e874b;
+}
+
+.error{
+  background:#ffecec;
+  color:#b42318;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>Secure Evidence System</h2>
+
+  <div>
+    <button class="btn btnBack" onclick="goDashboard()">Back</button>
+    <button class="btn btnLogout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="sidebar">
+    <a href="/dashboard">Dashboard</a>
+    <a class="active" href="/upload">Upload Evidence</a>
+    <a href="/evidence">Evidence Records</a>
+    <a href="/verify">Verify Integrity</a>
+    <a href="/admin">Users</a>
+    <a href="/logs">Logs</a>
+  </div>
+
+  <div class="content">
+
+    <h2>Upload Digital Evidence</h2>
+
+    <div class="card">
+
+      <form id="evidenceForm">
+
+        <div class="field">
+          <label>Case ID</label>
+          <input type="text" id="caseId" required>
+        </div>
+
+        <div class="field">
+          <label>Evidence Type</label>
+          <select id="evidenceType" required>
+            <option value="Document">Document</option>
+            <option value="Image">Image</option>
+            <option value="Video">Video</option>
+            <option value="Audio">Audio</option>
+            <option value="Log File">Log File</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="title" required>
+        </div>
+
+        <div class="field">
+          <label>Collected Date</label>
+          <input type="date" id="collectedDate" required>
+        </div>
+
+        <div class="field">
+          <label>Description</label>
+          <textarea id="description"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Select File</label>
+          <input type="file" id="file" required>
+        </div>
+
+        <button class="btnPrimary" type="submit">Upload Evidence</button>
+        <button class="btnSecondary" type="button" onclick="clearForm()">Clear</button>
+
+        <div class="msg" id="msg"></div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000/api";
+
+if (!localStorage.getItem("token")) {
+  window.location.href = "/login";
+}
+
+function goDashboard() {
+  window.location.href = "/dashboard";
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href = "/login";
+}
+
+function clearForm() {
+  document.getElementById("evidenceForm").reset();
+}
+
+document.getElementById("evidenceForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const msg = document.getElementById("msg");
+  const file = document.getElementById("file").files[0];
+
+  msg.style.display = "none";
+  msg.className = "msg";
+  msg.innerHTML = "";
+
+  if (!file) {
+    msg.style.display = "block";
+    msg.className = "msg error";
+    msg.innerHTML = "Please select a file.";
+    return;
+  }
+
+  const formData = new FormData();
+
+  formData.append("file", file);
+  formData.append("caseId", document.getElementById("caseId").value.trim());
+  formData.append("title", document.getElementById("title").value.trim());
+  formData.append("description", document.getElementById("description").value.trim());
+  formData.append("evidenceType", document.getElementById("evidenceType").value);
+  formData.append("collectedDate", document.getElementById("collectedDate").value);
+
+  try {
+    const response = await fetch(`${API}/evidence/upload`, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token")
+      },
+      body: formData
+    });
+
+    const data = await response.json();
+
+    msg.style.display = "block";
+
+    if (response.ok) {
+      msg.className = "msg success";
+      msg.innerHTML = `
+        Evidence uploaded successfully<br>
+        Evidence ID: <b>${data.evidence_id}</b>
+      `;
+      clearForm();
+    } else {
+      msg.className = "msg error";
+      msg.innerHTML = data.error || data.message || "Upload failed";
+    }
+
+  } catch (err) {
+    console.error(err);
+    msg.style.display = "block";
+    msg.className = "msg error";
+    msg.innerHTML = "Server connection failed";
+  }
+});
+</script>
+
+</body>
+</html>

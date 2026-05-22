@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Activity Logs - Secure Evidence System</title>
+
+<style>
+  body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f5f7fb;
+  }
+
+  /* NAVBAR */
+  .navbar{
+    background:white;
+    padding:15px 25px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .navbar h2{
+    margin:0;
+    font-size:20px;
+    color:#2c3e50;
+  }
+  .navbar .btn{
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-left:8px;
+  }
+  .btnBack{ background:#e9eefc; color:#2c3e50; }
+  .btnLogout{ background:#ff4d4f; color:white; }
+
+  /* LAYOUT */
+  .container{
+    display:flex;
+    height:calc(100vh - 60px);
+  }
+
+  /* SIDEBAR */
+  .sidebar{
+    width:220px;
+    background:white;
+    padding-top:20px;
+    box-shadow:2px 0 10px rgba(0,0,0,0.05);
+  }
+  .sidebar a{
+    display:block;
+    padding:12px 20px;
+    text-decoration:none;
+    color:#444;
+    font-size:14px;
+  }
+  .sidebar a:hover{ background:#f0f3ff; }
+  .sidebar a.active{
+    background:#f0f3ff;
+    font-weight:700;
+    color:#2c3e50;
+  }
+
+  /* CONTENT */
+  .content{
+    flex:1;
+    padding:30px;
+    overflow:auto;
+  }
+  .pageTitle{
+    margin:0 0 6px;
+    color:#2c3e50;
+  }
+  .pageSub{
+    margin:0 0 18px;
+    color:#777;
+    font-size:14px;
+  }
+
+  /* TOOLBAR */
+  .toolbar{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:15px;
+  }
+  .search{ flex:1; min-width:240px; }
+  input, select{
+    width:100%;
+    padding:10px;
+    border-radius:6px;
+    border:1px solid #ddd;
+    font-size:14px;
+    background:#fff;
+  }
+  input:focus, select:focus{
+    border-color:#4a7dff;
+    outline:none;
+  }
+
+  .btnPrimary{
+    background:#4a7dff;
+    color:white;
+    border:none;
+    padding:10px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btnPrimary:hover{ background:#3568f0; }
+  .btnSecondary{
+    background:#e9eefc;
+    color:#2c3e50;
+    border:none;
+    padding:10px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  /* TABLE */
+  table{
+    width:100%;
+    background:white;
+    border-collapse:collapse;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  }
+  th, td{
+    padding:12px;
+    font-size:14px;
+    border-bottom:1px solid #f0f0f0;
+    text-align:left;
+    vertical-align:top;
+  }
+  th{
+    background:#f0f3ff;
+    color:#2c3e50;
+    font-weight:700;
+  }
+  tr:hover td{ background:#fafcff; }
+
+  /* BADGES */
+  .badge{
+    display:inline-block;
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .bUpload{ background:#eaf3ff; color:#1b4fd7; }
+  .bVerify{ background:#eafaf1; color:#1e874b; }
+  .bView{ background:#fff6e5; color:#a15c00; }
+  .bDownload{ background:#f0f3ff; color:#2c3e50; }
+  .bDelete{ background:#ffecec; color:#b42318; }
+
+  .mono{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size:12px;
+    word-break:break-all;
+    color:#2c3e50;
+  }
+
+  .note{
+    margin-top:10px;
+    font-size:12px;
+    color:#777;
+    line-height:1.6;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>Secure Evidence System</h2>
+  <div>
+    <button class="btn btnBack" onclick="goBack()">Back</button>
+    <button class="btn btnLogout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+        <a href="/dashboard" class="active">Dashboard</a>
+        <a href="/upload">Upload Evidence</a>
+        <a href="/evidence">Evidence Records</a>
+        <a href="/verify">Verify Integrity</a>
+        <a href="/admin">Users</a>
+        <a href="/logs">Logs</a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <h2 class="pageTitle">Activity Logs (Audit Trail)</h2>
+    <p class="pageSub">
+      A tamper-evident audit trail for chain-of-custody. Each action can later be anchored to blockchain.
+    </p>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search">
+        <input id="searchInput" type="text" placeholder="Search by Evidence ID, user, action, note..." />
+      </div>
+
+      <div style="min-width:200px;">
+        <select id="actionFilter">
+          <option value="">All Actions</option>
+          <option value="UPLOAD">UPLOAD</option>
+          <option value="VIEW">VIEW</option>
+          <option value="VERIFY">VERIFY</option>
+          <option value="DOWNLOAD">DOWNLOAD</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+
+      <div style="min-width:200px;">
+        <input id="dateFilter" type="date" />
+      </div>
+
+      <button class="btnPrimary" onclick="exportLogs()">Export</button>
+      <button class="btnSecondary" onclick="clearFilters()">Clear</button>
+    </div>
+
+    <!-- TABLE -->
+    <table>
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>User</th>
+          <th>Evidence ID</th>
+          <th>Action</th>
+          <th>Note</th>
+          <th>Blockchain Tx (Optional)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div class="note">
+<!--      UI demo only (sample logs). Later connect Flask endpoint:-->
+      <b>GET /api/logs</b> or <b>GET /api/evidence/{id}/logs</b>.
+    </div>
+  </div>
+</div>
+
+<script>
+
+const API="http://127.0.0.1:5000/api";
+
+/* AUTH */
+
+if(!localStorage.getItem("token")){
+  window.location.href="/login";
+}
+
+const token=localStorage.getItem("token");
+const user=JSON.parse(localStorage.getItem("user") || "{}");
+
+function logout(){
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href="/login";
+}
+
+function goBack(){
+  window.location.href="/dashboard";
+}
+
+/* GLOBAL LOG DATA */
+
+let logs=[];
+
+/* ACTION BADGES */
+
+function badge(action){
+
+if(action==="UPLOAD") return `<span class="badge bUpload">UPLOAD</span>`;
+if(action==="VERIFY") return `<span class="badge bVerify">VERIFY</span>`;
+if(action==="VIEW") return `<span class="badge bView">VIEW</span>`;
+if(action==="DOWNLOAD") return `<span class="badge bDownload">DOWNLOAD</span>`;
+if(action==="DELETE") return `<span class="badge bDelete">DELETE</span>`;
+
+return `<span class="badge">${action}</span>`;
+}
+
+/* LOAD LOGS FROM API */
+
+async function loadLogs(){
+
+try{
+
+const res=await fetch(`${API}/logs`,{
+
+headers:{
+"Authorization":"Bearer "+token
+}
+
+});
+
+const data=await res.json();
+
+if(!res.ok){
+alert(data.error || "Failed loading logs");
+return;
+}
+
+logs=data;
+
+render(logs);
+
+}catch(err){
+
+alert("Server error");
+
+}
+
+}
+
+/* TABLE RENDER */
+
+const tbody=document.getElementById("tbody");
+
+function render(rows){
+
+tbody.innerHTML="";
+
+if(rows.length===0){
+
+tbody.innerHTML=`<tr><td colspan="6">No logs found</td></tr>`;
+return;
+
+}
+
+rows.forEach(l=>{
+
+const tr=document.createElement("tr");
+
+tr.innerHTML=`
+
+<td>${l.timestamp}</td>
+<td>${l.user_id}</td>
+<td><b>${l.evidence_id || "-"}</b></td>
+<td>${badge(l.action)}</td>
+<td>${l.note || "-"}</td>
+<td class="mono">${l.blockchain_tx || "-"}</td>
+
+`;
+
+tbody.appendChild(tr);
+
+});
+
+}
+
+/* FILTERS */
+
+const searchInput=document.getElementById("searchInput");
+const actionFilter=document.getElementById("actionFilter");
+const dateFilter=document.getElementById("dateFilter");
+
+function applyFilters(){
+
+const q=searchInput.value.toLowerCase();
+const a=actionFilter.value;
+const d=dateFilter.value;
+
+const filtered=logs.filter(l=>{
+
+const matchQuery=
+!q ||
+(l.timestamp || "").toLowerCase().includes(q) ||
+(l.user_id+"").toLowerCase().includes(q) ||
+(l.evidence_id || "").toLowerCase().includes(q) ||
+(l.action || "").toLowerCase().includes(q) ||
+(l.note || "").toLowerCase().includes(q);
+
+const matchAction=!a || l.action===a;
+const matchDate=!d || (l.timestamp || "").startsWith(d);
+
+return matchQuery && matchAction && matchDate;
+
+});
+
+render(filtered);
+
+}
+
+function clearFilters(){
+
+searchInput.value="";
+actionFilter.value="";
+dateFilter.value="";
+
+render(logs);
+
+}
+
+/* EXPORT */
+
+function exportLogs(){
+
+window.open(`${API}/logs/export?token=${token}`);
+
+}
+
+/* EVENTS */
+
+searchInput.addEventListener("input",applyFilters);
+actionFilter.addEventListener("change",applyFilters);
+dateFilter.addEventListener("change",applyFilters);
+
+/* INIT */
+
+loadLogs();
+
+</script>
+</body>
+</html>

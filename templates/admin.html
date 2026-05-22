@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Panel - Secure Evidence System</title>
+
+<style>
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:#f5f7fb;
+}
+
+.navbar{
+  background:white;
+  padding:15px 25px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.navbar h2{
+  margin:0;
+  font-size:20px;
+  color:#2c3e50;
+}
+
+.navRight{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.userInfo{
+  font-size:14px;
+  color:#555;
+  background:#f0f3ff;
+  padding:8px 12px;
+  border-radius:6px;
+}
+
+.btn{
+  border:none;
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.btnBack{ background:#e9eefc; color:#2c3e50; }
+.btnLogout{ background:#ff4d4f; color:white; }
+
+.container{
+  display:flex;
+  min-height:calc(100vh - 70px);
+}
+
+.sidebar{
+  width:220px;
+  background:white;
+  padding-top:20px;
+  box-shadow:2px 0 10px rgba(0,0,0,0.05);
+}
+
+.sidebar a{
+  display:block;
+  padding:12px 20px;
+  text-decoration:none;
+  color:#444;
+  font-size:14px;
+}
+
+.sidebar a:hover{ background:#f0f3ff; }
+
+.sidebar a.active{
+  background:#f0f3ff;
+  font-weight:700;
+  color:#2c3e50;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+  overflow:auto;
+}
+
+.pageTitle{
+  margin:0 0 6px;
+  color:#2c3e50;
+}
+
+.pageSub{
+  margin:0 0 18px;
+  color:#777;
+  font-size:14px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1.4fr;
+  gap:18px;
+}
+
+.card{
+  background:white;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  padding:22px;
+}
+
+.card h3{
+  margin:0 0 12px;
+  color:#2c3e50;
+  font-size:16px;
+}
+
+.row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.field{
+  flex:1;
+  min-width:220px;
+  margin-bottom:12px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  font-size:13px;
+  color:#555;
+}
+
+input, select{
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  font-size:14px;
+  background:#fff;
+}
+
+input:focus, select:focus{
+  border-color:#4a7dff;
+  outline:none;
+}
+
+.btnPrimary{
+  background:#4a7dff;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.btnPrimary:hover{ background:#3568f0; }
+
+.btnSecondary{
+  background:#e9eefc;
+  color:#2c3e50;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.btnDanger{
+  background:#ff4d4f;
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.btnMini{
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  background:#e9eefc;
+  color:#2c3e50;
+}
+
+.btnMini:hover,
+.btnSecondary:hover{ background:#dfe7ff; }
+
+.msg{
+  display:none;
+  margin-top:12px;
+  font-size:13px;
+  padding:10px;
+  border-radius:8px;
+}
+
+.msg.success{
+  display:block;
+  background:#eafaf1;
+  color:#1e874b;
+  border:1px solid #b7ebc6;
+}
+
+.msg.error{
+  display:block;
+  background:#ffecec;
+  color:#b42318;
+  border:1px solid #f3b3b3;
+}
+
+.toolbar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.search{
+  flex:1;
+  min-width:240px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  background:white;
+}
+
+th, td{
+  padding:12px;
+  font-size:14px;
+  border-bottom:1px solid #f0f0f0;
+  text-align:left;
+  vertical-align:top;
+}
+
+th{
+  background:#f0f3ff;
+  color:#2c3e50;
+  font-weight:700;
+}
+
+tr:hover td{ background:#fafcff; }
+
+.badge{
+  display:inline-block;
+  font-size:12px;
+  padding:4px 10px;
+  border-radius:999px;
+}
+
+.bActive{ background:#eafaf1; color:#1e874b; }
+.bDisabled{ background:#ffecec; color:#b42318; }
+.bAdmin{ background:#eaf3ff; color:#1b4fd7; }
+.bInv{ background:#fff6e5; color:#a15c00; }
+.bAud{ background:#f0f3ff; color:#2c3e50; }
+
+.note{
+  margin-top:10px;
+  font-size:12px;
+  color:#777;
+  line-height:1.6;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal{
+  width:min(520px, 96vw);
+  background:white;
+  border-radius:10px;
+  box-shadow:0 18px 50px rgba(0,0,0,.22);
+  padding:18px;
+}
+
+.modalTop{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.modalTop h4{
+  margin:0;
+  color:#2c3e50;
+}
+
+.closeBtn{
+  border:none;
+  background:#e9eefc;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.emptyRow{
+  text-align:center;
+  color:#777;
+  padding:20px;
+}
+
+@media(max-width:980px){
+  .grid{ grid-template-columns:1fr; }
+}
+
+@media(max-width:900px){
+  .container{ flex-direction:column; }
+
+  .sidebar{
+    width:100%;
+    display:flex;
+    overflow:auto;
+    padding-top:0;
+  }
+
+  .sidebar a{ white-space:nowrap; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>Secure Evidence System</h2>
+  <div class="navRight">
+    <div class="userInfo" id="currentUserInfo">Loading user...</div>
+    <button class="btn btnBack" onclick="goBack()">Back</button>
+    <button class="btn btnLogout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="sidebar">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/upload">Upload Evidence</a>
+    <a href="/evidence">Evidence Records</a>
+    <a href="/verify">Verify Integrity</a>
+    <a class="active" href="/admin">Users</a>
+    <a href="/logs">Logs</a>
+  </div>
+
+  <div class="content">
+    <h2 class="pageTitle">Admin Panel</h2>
+    <p class="pageSub">Manage system users, roles, and access control (RBAC).</p>
+
+    <div class="grid">
+
+      <div class="card">
+        <h3>Create User</h3>
+
+        <form id="addUserForm">
+          <div class="field">
+            <label>Full Name</label>
+            <input id="name" type="text" placeholder="e.g., John Silva" required />
+          </div>
+
+          <div class="field">
+            <label>Email</label>
+            <input id="email" type="email" placeholder="e.g., john@email.com" required />
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Role</label>
+              <select id="role" required>
+                <option value="investigator">Investigator</option>
+                <option value="auditor">Auditor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Status</label>
+              <select id="status" required>
+                <option value="active">Active</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <input id="password" type="password" placeholder="Create password" required />
+          </div>
+
+          <div class="row">
+            <button class="btnPrimary" type="submit">Create User</button>
+            <button class="btnSecondary" type="button" onclick="clearForm()">Clear</button>
+          </div>
+
+          <div class="msg" id="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Users</h3>
+
+        <div class="toolbar">
+          <div class="search">
+            <input id="searchInput" type="text" placeholder="Search by name / email / role..." />
+          </div>
+
+          <div style="min-width:200px;">
+            <select id="roleFilter">
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="investigator">Investigator</option>
+              <option value="auditor">Auditor</option>
+            </select>
+          </div>
+
+          <button class="btnSecondary" onclick="clearFilters()">Clear</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr>
+              <td colspan="5" class="emptyRow">Loading users...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modalTop">
+      <h4>Edit User</h4>
+      <button class="closeBtn" onclick="closeModal()">Close</button>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+      <label>User</label>
+      <input id="mUser" type="text" disabled />
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Role</label>
+        <select id="mRole">
+          <option value="admin">Admin</option>
+          <option value="investigator">Investigator</option>
+          <option value="auditor">Auditor</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <select id="mStatus">
+          <option value="active">Active</option>
+          <option value="disabled">Disabled</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btnPrimary" onclick="saveEdit()">Save</button>
+      <button class="btnSecondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE_URL = "http://127.0.0.1:5000";
+let users = [];
+let editId = null;
+
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+function getUser() {
+  const user = localStorage.getItem("user");
+  return user ? JSON.parse(user) : null;
+}
+
+function removeToken() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+}
+
+function requireAdmin() {
+  const token = getToken();
+  const user = getUser();
+
+  if (!token) {
+    alert("Please login first.");
+    window.location.href = "/login";
+    return false;
+  }
+
+  if (!user || user.role !== "admin") {
+    alert("Access denied. Admins only.");
+    window.location.href = "/dashboard";
+    return false;
+  }
+
+  return true;
+}
+
+function setNavbarUserInfo() {
+  const user = getUser();
+  const box = document.getElementById("currentUserInfo");
+
+  if (user) {
+    box.innerText = `${user.full_name || user.email} (${user.role})`;
+  } else {
+    box.innerText = "Unknown User";
+  }
+}
+
+function logout() {
+  removeToken();
+  window.location.href = "/login";
+}
+
+function goBack() {
+  window.location.href = "/dashboard";
+}
+
+function roleBadge(role) {
+  if (role === "admin") return `<span class="badge bAdmin">Admin</span>`;
+  if (role === "auditor") return `<span class="badge bAud">Auditor</span>`;
+  return `<span class="badge bInv">Investigator</span>`;
+}
+
+function statusBadge(status) {
+  if (status === "active") return `<span class="badge bActive">Active</span>`;
+  return `<span class="badge bDisabled">Disabled</span>`;
+}
+
+function showMessage(text, type = "success") {
+  const msg = document.getElementById("msg");
+  msg.className = `msg ${type}`;
+  msg.textContent = text;
+}
+
+function clearMessage() {
+  const msg = document.getElementById("msg");
+  msg.className = "msg";
+  msg.textContent = "";
+  msg.style.display = "none";
+}
+
+function render(list) {
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="emptyRow">No matching users found.</td></tr>`;
+    return;
+  }
+
+  list.forEach(u => {
+    const name = u.full_name || u.name || "-";
+    const email = u.email || "-";
+    const role = u.role || "investigator";
+    const status = u.status || "active";
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${name}</b></td>
+      <td>${email}</td>
+      <td>${roleBadge(role)}</td>
+      <td>${statusBadge(status)}</td>
+      <td style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btnMini" onclick="openEdit(${u.id})">Edit</button>
+        <button class="btnDanger" onclick="deleteUser(${u.id})">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function applyFilters() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const rf = document.getElementById("roleFilter").value;
+
+  const filtered = users.filter(u => {
+    const name = (u.full_name || u.name || "").toLowerCase();
+    const email = (u.email || "").toLowerCase();
+    const role = (u.role || "").toLowerCase();
+    const status = (u.status || "").toLowerCase();
+
+    const matchQuery =
+      !q ||
+      name.includes(q) ||
+      email.includes(q) ||
+      role.includes(q) ||
+      status.includes(q);
+
+    const matchRole = !rf || role === rf;
+
+    return matchQuery && matchRole;
+  });
+
+  render(filtered);
+}
+
+function clearFilters() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("roleFilter").value = "";
+  applyFilters();
+}
+
+async function loadUsers() {
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = `<tr><td colspan="5" class="emptyRow">Loading users...</td></tr>`;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/admin/users`, {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + getToken()
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        alert("Session expired. Please login again.");
+        logout();
+        return;
+      }
+
+      if (response.status === 403) {
+        alert("Access denied. Admins only.");
+        window.location.href = "/dashboard";
+        return;
+      }
+
+      alert(data.error || "Failed to load users.");
+      tbody.innerHTML = `<tr><td colspan="5" class="emptyRow">Failed to load users.</td></tr>`;
+      return;
+    }
+
+    users = Array.isArray(data) ? data : [];
+    applyFilters();
+
+  } catch (error) {
+    console.error(error);
+    alert("Server connection failed while loading users.");
+    tbody.innerHTML = `<tr><td colspan="5" class="emptyRow">Server connection failed.</td></tr>`;
+  }
+}
+
+document.getElementById("addUserForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  clearMessage();
+
+  const full_name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const role = document.getElementById("role").value;
+  const status = document.getElementById("status").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/admin/users`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + getToken()
+      },
+      body: JSON.stringify({
+        full_name,
+        email,
+        password,
+        role,
+        status
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showMessage(data.error || "Failed to create user.", "error");
+      return;
+    }
+
+    showMessage("User created successfully.", "success");
+    clearForm();
+    loadUsers();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("Server connection failed while creating user.", "error");
+  }
+});
+
+function clearForm() {
+  document.getElementById("name").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("role").value = "investigator";
+  document.getElementById("status").value = "active";
+  document.getElementById("password").value = "";
+}
+
+function openEdit(id) {
+  const u = users.find(x => Number(x.id) === Number(id));
+  if (!u) return;
+
+  editId = id;
+
+  document.getElementById("mUser").value = `${u.full_name || u.name || "-"} (${u.email || "-"})`;
+  document.getElementById("mRole").value = u.role || "investigator";
+  document.getElementById("mStatus").value = u.status || "active";
+  document.getElementById("overlay").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("overlay").style.display = "none";
+  editId = null;
+}
+
+async function saveEdit() {
+  if (!editId) return;
+
+  const role = document.getElementById("mRole").value;
+  const status = document.getElementById("mStatus").value;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/admin/users/${editId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + getToken()
+      },
+      body: JSON.stringify({ role, status })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.error || "Failed to update user.");
+      return;
+    }
+
+    closeModal();
+    await loadUsers();
+    alert("User updated successfully.");
+
+  } catch (error) {
+    console.error(error);
+    alert("Server connection failed while updating user.");
+  }
+}
+
+async function deleteUser(id) {
+  const currentUser = getUser();
+
+  if (currentUser && Number(currentUser.id) === Number(id)) {
+    alert("You cannot delete your own logged-in admin account.");
+    return;
+  }
+
+  if (!confirm("Delete this user?")) return;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/admin/users/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": "Bearer " + getToken()
+      }
+    });
+
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (e) {}
+
+    if (!response.ok) {
+      alert(data.error || "Failed to delete user.");
+      return;
+    }
+
+    await loadUsers();
+    alert("User deleted successfully.");
+
+  } catch (error) {
+    console.error(error);
+    alert("Server connection failed while deleting user.");
+  }
+}
+
+document.getElementById("searchInput").addEventListener("input", applyFilters);
+document.getElementById("roleFilter").addEventListener("change", applyFilters);
+
+if (requireAdmin()) {
+  setNavbarUserInfo();
+  loadUsers();
+}
+</script>
+
+</body>
+</html>

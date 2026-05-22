@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dashboard - Secure Evidence System</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f5f7fb;
+}
+
+/* NAVBAR */
+.navbar{
+    background:white;
+    padding:15px 25px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.navbar h2{
+    margin:0;
+    font-size:20px;
+    color:#2c3e50;
+}
+
+.navRight{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.userInfo{
+    font-size:14px;
+    color:#555;
+    background:#f0f3ff;
+    padding:8px 12px;
+    border-radius:6px;
+}
+
+.logout{
+    background:#ff4d4f;
+    border:none;
+    color:white;
+    padding:8px 15px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* LAYOUT */
+.container{
+    display:flex;
+    min-height:calc(100vh - 70px);
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:220px;
+    background:white;
+    padding-top:20px;
+    box-shadow:2px 0 10px rgba(0,0,0,0.05);
+}
+
+.sidebar a{
+    display:block;
+    padding:12px 20px;
+    text-decoration:none;
+    color:#444;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.sidebar a:hover{
+    background:#f0f3ff;
+}
+
+.sidebar a.active{
+    background:#e9efff;
+    color:#2c3e50;
+    font-weight:bold;
+}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:30px;
+    overflow:auto;
+}
+
+.pageHeader{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.pageHeader h2{
+    margin:0;
+    color:#2c3e50;
+}
+
+.pageHeader p{
+    margin:5px 0 0;
+    color:#666;
+    font-size:14px;
+}
+
+/* CARDS */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+
+.card h3{
+    margin:0;
+    font-size:16px;
+    color:#666;
+}
+
+.card p{
+    font-size:26px;
+    margin:10px 0 0;
+    color:#4a7dff;
+    font-weight:bold;
+}
+
+/* BUTTON */
+.uploadBtn{
+    background:#4a7dff;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-bottom:20px;
+}
+
+.uploadBtn:hover{
+    background:#3568f0;
+}
+
+/* TABLE */
+.tableWrap{
+    background:white;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    text-align:left;
+    font-size:14px;
+}
+
+th{
+    background:#f0f3ff;
+    color:#2c3e50;
+}
+
+tr:nth-child(even){
+    background:#fafafa;
+}
+
+.status{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.status.verified{
+    background:#eafaf1;
+    color:#1e874b;
+}
+
+.status.pending{
+    background:#fff6e5;
+    color:#a15c00;
+}
+
+.status.tampered{
+    background:#ffecec;
+    color:#b42318;
+}
+
+.emptyState{
+    text-align:center;
+    color:#777;
+    padding:30px;
+    font-size:14px;
+}
+
+.loading{
+    color:#666;
+    font-size:14px;
+    margin-top:10px;
+}
+
+@media(max-width:900px){
+    .container{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+        display:flex;
+        overflow:auto;
+        padding-top:0;
+    }
+
+    .sidebar a{
+        white-space:nowrap;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Secure Evidence System</h2>
+
+    <div class="navRight">
+        <div class="userInfo" id="currentUserInfo">Loading user...</div>
+        <button class="logout" id="logoutBtn">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <a class="active" href="/dashboard" class="active">Dashboard</a>
+        <a href="/upload">Upload Evidence</a>
+        <a href="/evidence">Evidence Records</a>
+        <a href="/verify">Verify Integrity</a>
+        <a href="/admin">Users</a>
+        <a href="/logs">Logs</a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <div class="pageHeader">
+            <div>
+                <h2>Dashboard Overview</h2>
+                <p>View latest evidence activity and system summary.</p>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Evidence</h3>
+                <p id="totalEvidence">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Verified Files</h3>
+                <p id="verifiedFiles">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Pending Review</h3>
+                <p id="pendingFiles">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Users</h3>
+                <p id="totalUsers">1</p>
+            </div>
+        </div>
+
+        <button class="uploadBtn" onclick="goToUpload()">Upload New Evidence</button>
+
+        <div class="tableWrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Evidence ID</th>
+                        <th>File Name</th>
+                        <th>Uploaded By</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardEvidenceTableBody">
+                    <tr>
+                        <td colspan="5" class="emptyState">Loading evidence records...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="loading" id="loadingText"></div>
+    </div>
+</div>
+
+<script>
+const API_BASE_URL = "http://127.0.0.1:5000";
+
+function getToken() {
+    return localStorage.getItem("token");
+}
+
+function getUser() {
+    const user = localStorage.getItem("user");
+    return user ? JSON.parse(user) : null;
+}
+
+function removeToken() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+}
+
+function requireAuth() {
+    const token = getToken();
+    if (!token) {
+        alert("Please login first.");
+        window.location.href = "/login";
+    }
+}
+
+function setNavbarUserInfo() {
+    const user = getUser();
+    const userBox = document.getElementById("currentUserInfo");
+
+    if (user) {
+        userBox.innerText = `${user.full_name} (${user.role})`;
+    } else {
+        userBox.innerText = "Unknown User";
+    }
+}
+
+function logoutUser() {
+    removeToken();
+    window.location.href = "/login";
+}
+
+function getStatusClass(status) {
+    const value = (status || "").toLowerCase();
+
+    if (value === "verified") return "verified";
+    if (value === "tampered") return "tampered";
+    return "pending";
+}
+
+function goToUpload() {
+    window.location.href = "/upload";
+}
+
+async function loadDashboardEvidence() {
+    const loadingText = document.getElementById("loadingText");
+    const tbody = document.getElementById("dashboardEvidenceTableBody");
+
+    loadingText.textContent = "Loading dashboard data...";
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/evidence/list`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${getToken()}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                alert("Session expired. Please login again.");
+                logoutUser();
+                return;
+            }
+
+            alert(data.error || "Failed to load evidence list");
+            loadingText.textContent = "";
+            return;
+        }
+
+        // Cards
+        const totalEvidence = data.length;
+        const verifiedFiles = data.filter(item => (item.status || "").toLowerCase() === "verified").length;
+        const pendingFiles = data.filter(item => (item.status || "").toLowerCase() === "pending").length;
+
+        document.getElementById("totalEvidence").innerText = totalEvidence;
+        document.getElementById("verifiedFiles").innerText = verifiedFiles;
+        document.getElementById("pendingFiles").innerText = pendingFiles;
+
+        // Table
+        tbody.innerHTML = "";
+
+        if (data.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="emptyState">No evidence records found.</td>
+                </tr>
+            `;
+        } else {
+            data.slice(0, 8).forEach(item => {
+                const statusText = item.status || "Pending";
+                const statusClass = getStatusClass(statusText);
+
+                const row = `
+                    <tr>
+                        <td>${item.evidence_id}</td>
+                        <td>${item.file_name}</td>
+                        <td>${item.uploaded_by}</td>
+                        <td>${item.created_at || "-"}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        loadingText.textContent = "";
+
+    } catch (error) {
+        console.error(error);
+        loadingText.textContent = "";
+        alert("Something went wrong while loading dashboard data");
+    }
+}
+
+// Init
+requireAuth();
+setNavbarUserInfo();
+loadDashboardEvidence();
+
+document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Evidence Details - Secure Evidence System</title>
+
+<style>
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:#f5f7fb;
+}
+
+.navbar{
+  background:white;
+  padding:15px 25px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.navbar h2{
+  margin:0;
+  font-size:20px;
+  color:#2c3e50;
+}
+
+.btn{
+  border:none;
+  padding:8px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  margin-left:8px;
+}
+
+.btnBack{ background:#e9eefc; color:#2c3e50; }
+.btnLogout{ background:#ff4d4f; color:white; }
+
+.container{
+  display:flex;
+  min-height:calc(100vh - 60px);
+}
+
+.sidebar{
+  width:220px;
+  background:white;
+  padding-top:20px;
+  box-shadow:2px 0 10px rgba(0,0,0,0.05);
+}
+
+.sidebar a{
+  display:block;
+  padding:12px 20px;
+  text-decoration:none;
+  color:#444;
+  font-size:14px;
+}
+
+.sidebar a:hover{ background:#f0f3ff; }
+
+.sidebar a.active{
+  background:#f0f3ff;
+  font-weight:700;
+  color:#2c3e50;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+  overflow:auto;
+}
+
+.pageTitle{
+  margin:0 0 6px;
+  color:#2c3e50;
+}
+
+.pageSub{
+  margin:0 0 18px;
+  color:#777;
+  font-size:14px;
+}
+
+.card{
+  background:white;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+  padding:22px;
+  max-width:920px;
+}
+
+.topRow{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+
+.pill{
+  display:inline-block;
+  font-size:12px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-weight:700;
+}
+
+.verified{ background:#eafaf1; color:#1e874b; }
+.pending{ background:#fff6e5; color:#a15c00; }
+.tampered{ background:#ffecec; color:#b42318; }
+
+.btnPrimary{
+  background:#4a7dff;
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.btnPrimary:hover{ background:#3568f0; }
+
+.btnSecondary{
+  background:#e9eefc;
+  color:#2c3e50;
+  border:none;
+  padding:10px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.btnDanger{
+  background:#ff4d4f;
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.field{
+  border:1px solid #f0f0f0;
+  border-radius:10px;
+  padding:14px;
+  background:#fbfcff;
+}
+
+.label{
+  font-size:12px;
+  color:#777;
+  margin-bottom:6px;
+}
+
+.value{
+  font-size:14px;
+  color:#2c3e50;
+}
+
+.mono{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size:12px;
+  word-break:break-all;
+}
+
+.sectionTitle{
+  margin:18px 0 10px;
+  color:#2c3e50;
+  font-size:15px;
+  font-weight:700;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 4px 10px rgba(0,0,0,0.04);
+  background:white;
+}
+
+th, td{
+  padding:12px;
+  font-size:14px;
+  border-bottom:1px solid #f0f0f0;
+  text-align:left;
+}
+
+th{
+  background:#f0f3ff;
+  color:#2c3e50;
+  font-weight:700;
+}
+
+.note{
+  margin-top:10px;
+  font-size:12px;
+  color:#777;
+  line-height:1.6;
+}
+
+.empty{
+  color:#777;
+  text-align:center;
+}
+
+@media(max-width:900px){
+  .container{ flex-direction:column; }
+
+  .sidebar{
+    width:100%;
+    display:flex;
+    overflow:auto;
+    padding-top:0;
+  }
+
+  .sidebar a{ white-space:nowrap; }
+
+  .grid{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>Secure Evidence System</h2>
+  <div>
+    <button class="btn btnBack" onclick="goBack()">Back</button>
+    <button class="btn btnLogout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="sidebar">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/upload">Upload Evidence</a>
+    <a class="active" href="/evidence">Evidence Records</a>
+    <a href="/verify">Verify Integrity</a>
+    <a href="/admin">Users</a>
+    <a href="/logs">Logs</a>
+  </div>
+
+  <div class="content">
+    <h2 class="pageTitle">Evidence Details</h2>
+    <p class="pageSub">View full evidence metadata, integrity details, and chain-of-custody actions.</p>
+
+    <div class="card">
+
+      <div class="topRow">
+        <div>
+          <div style="font-size:18px; color:#2c3e50; font-weight:700;" id="eTitle">Loading...</div>
+          <div style="margin-top:6px; color:#777; font-size:13px;">
+            Evidence ID: <b id="eId">-</b> • Case ID: <b id="caseId">-</b> •
+            Status: <span id="statusPill" class="pill pending">Pending</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btnPrimary" onclick="goVerify()">Verify Integrity</button>
+          <button class="btnSecondary" onclick="downloadEvidence()">Download</button>
+          <button class="btnDanger" onclick="deleteEvidence()">Delete</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <div class="label">File Name</div>
+          <div class="value" id="fileName">-</div>
+        </div>
+
+        <div class="field">
+          <div class="label">Evidence Type</div>
+          <div class="value" id="type">-</div>
+        </div>
+
+        <div class="field">
+          <div class="label">Uploaded By</div>
+          <div class="value" id="uploadedBy">-</div>
+        </div>
+
+        <div class="field">
+          <div class="label">Upload Date</div>
+          <div class="value" id="uploadDate">-</div>
+        </div>
+
+        <div class="field">
+          <div class="label">Collected Date</div>
+          <div class="value" id="collectedDate">-</div>
+        </div>
+
+        <div class="field">
+          <div class="label">SHA-256 Hash</div>
+          <div class="value mono" id="sha256">-</div>
+        </div>
+
+        <div class="field" style="grid-column:1/-1;">
+          <div class="label">Encrypted Storage Path</div>
+          <div class="value mono" id="encPath">-</div>
+        </div>
+
+        <div class="field" style="grid-column:1/-1;">
+          <div class="label">Description / Notes</div>
+          <div class="value" id="notes">-</div>
+        </div>
+      </div>
+
+      <div class="sectionTitle">Chain of Custody / Audit Logs</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date/Time</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="logBody">
+          <tr>
+            <td colspan="4" class="empty">Loading logs...</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        Connected endpoints:
+        <b>GET /api/evidence/&lt;id&gt;</b>,
+        <b>GET /api/logs</b>,
+        <b>POST /api/evidence/verify/&lt;id&gt;</b>,
+        <b>GET /api/evidence/download/&lt;id&gt;</b>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000/api";
+
+if (!localStorage.getItem("token")) {
+  window.location.href = "/login";
+}
+
+const token = localStorage.getItem("token");
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href = "/login";
+}
+
+function goBack() {
+  window.location.href = "/evidence";
+}
+
+function getParam(name) {
+  const url = new URL(window.location.href);
+  return url.searchParams.get(name);
+}
+
+const evidenceId = getParam("id") || getParam("evidence");
+
+if (!evidenceId) {
+  alert("Evidence ID missing.");
+  window.location.href = "/evidence";
+}
+
+function setStatus(status) {
+  const el = document.getElementById("statusPill");
+  const value = (status || "Pending").toLowerCase();
+
+  el.className = "pill";
+
+  if (value === "verified") {
+    el.classList.add("verified");
+    el.innerText = "Verified";
+  } else if (value === "tampered") {
+    el.classList.add("tampered");
+    el.innerText = "Tampered";
+  } else {
+    el.classList.add("pending");
+    el.innerText = "Pending";
+  }
+}
+
+async function loadEvidence() {
+  try {
+    const res = await fetch(`${API}/evidence/${encodeURIComponent(evidenceId)}`, {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      if (res.status === 401) {
+        alert("Session expired. Please login again.");
+        logout();
+        return;
+      }
+
+      alert(data.error || "Failed loading evidence.");
+      return;
+    }
+
+    document.getElementById("eTitle").innerText = data.title || "-";
+    document.getElementById("eId").innerText = data.evidence_id || "-";
+    document.getElementById("caseId").innerText = data.case_id || "-";
+    document.getElementById("fileName").innerText = data.file_name || "-";
+    document.getElementById("type").innerText = data.file_type || "-";
+    document.getElementById("uploadedBy").innerText = data.uploaded_by || "-";
+    document.getElementById("uploadDate").innerText = data.created_at || "-";
+    document.getElementById("collectedDate").innerText = data.collected_date || "-";
+    document.getElementById("sha256").innerText = data.sha256_hash || "-";
+    document.getElementById("encPath").innerText = data.encrypted_file_path || "-";
+    document.getElementById("notes").innerText = data.description || "-";
+
+    setStatus(data.status);
+    loadLogs(data.id, data.evidence_id);
+
+  } catch (err) {
+    console.error(err);
+    alert("Server error while loading evidence.");
+  }
+}
+
+async function loadLogs(dbEvidenceId, evidenceCode) {
+  const body = document.getElementById("logBody");
+  body.innerHTML = "<tr><td colspan='4' class='empty'>Loading logs...</td></tr>";
+
+  try {
+    const res = await fetch(`${API}/logs`, {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const logs = await res.json();
+
+    if (!res.ok) {
+      body.innerHTML = "<tr><td colspan='4' class='empty'>Failed loading logs.</td></tr>";
+      return;
+    }
+
+    const filteredLogs = logs.filter(l => {
+      return String(l.evidence_id_ref || "") === String(dbEvidenceId || "") ||
+             String(l.evidence_id || "") === String(evidenceCode || "") ||
+             String(l.evidence_id_ref || "") === String(evidenceCode || "");
+    });
+
+    body.innerHTML = "";
+
+    if (filteredLogs.length === 0) {
+      body.innerHTML = "<tr><td colspan='4' class='empty'>No audit logs found for this evidence.</td></tr>";
+      return;
+    }
+
+    filteredLogs.forEach(l => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${l.timestamp || "-"}</td>
+        <td>${l.user_id || "-"}</td>
+        <td>${l.action || "-"}</td>
+        <td>${l.note || "-"}</td>
+      `;
+      body.appendChild(tr);
+    });
+
+  } catch (err) {
+    console.error(err);
+    body.innerHTML = "<tr><td colspan='4' class='empty'>Failed loading logs.</td></tr>";
+  }
+}
+
+function goVerify() {
+  window.location.href = "/verify?evidence=" + encodeURIComponent(evidenceId);
+}
+
+async function downloadEvidence() {
+  try {
+    const response = await fetch(`${API}/evidence/download/${encodeURIComponent(evidenceId)}`, {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    if (!response.ok) {
+      let errorMessage = "Download failed.";
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.error || errorMessage;
+      } catch (e) {}
+      alert(errorMessage);
+      return;
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    let filename = evidenceId;
+    const disposition = response.headers.get("Content-Disposition");
+
+    if (disposition && disposition.includes("filename=")) {
+      filename = disposition.split("filename=")[1].replace(/"/g, "");
+    }
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    window.URL.revokeObjectURL(url);
+
+  } catch (err) {
+    console.error(err);
+    alert("Download failed.");
+  }
+}
+
+async function deleteEvidence() {
+  if (!confirm("Delete this evidence?")) return;
+
+  try {
+    const res = await fetch(`${API}/evidence/${encodeURIComponent(evidenceId)}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    let data = {};
+    try {
+      data = await res.json();
+    } catch (e) {}
+
+    if (res.ok) {
+      alert("Evidence deleted successfully.");
+      window.location.href = "/evidence";
+    } else {
+      alert(data.error || "Delete failed. Make sure DELETE endpoint exists in backend.");
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert("Delete failed.");
+  }
+}
+
+loadEvidence();
+</script>
+
+</body>
+</html>
